@@ -16,6 +16,8 @@ from aws_client_impl.oauth import (
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def github_env(monkeypatch: pytest.MonkeyPatch) -> None:

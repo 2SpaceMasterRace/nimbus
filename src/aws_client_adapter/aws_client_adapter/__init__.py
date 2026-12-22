@@ -1,11 +1,11 @@
 """HTTP-backed cloud storage adapter package.
 
-Importing this package registers the service adapter with the interface's DI
-system as a side-effect.
+Provides ``CloudStorageServiceAdapter``, which implements
+``CloudStorageClient`` by forwarding operations through the generated
+HTTP service client.
 """
 
-from cloud_storage_client_api.factory import register_client
-
-from aws_client_adapter.service_adapter import get_client_impl
-
-register_client(get_client_impl)
+from aws_client_adapter.service_adapter import (
+    CloudStorageServiceAdapter as CloudStorageServiceAdapter,
+)
+from aws_client_adapter.service_adapter import get_client_impl as get_client_impl

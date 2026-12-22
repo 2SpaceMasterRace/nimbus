@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 import pytest
 from aws_client_impl.s3_client import S3Client
 from aws_client_service.main import app, get_storage_client
-from cloud_storage_client_api.client import CloudStorageClient
+from cloud_storage_api import CloudStorageClient, DeleteResult, ObjectInfo
 from starlette.testclient import TestClient
 
 if TYPE_CHECKING:
@@ -29,7 +29,7 @@ HTTP_OK = 200
 def test_service_di_returns_cloud_storage_client(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """get_storage_client() returns a concrete CloudStorageClient directly."""
+    """get_storage_client() returns a concrete CloudStorageClient."""
     monkeypatch.setenv("AWS_REGION", "us-east-1")
     client = get_storage_client()
     assert isinstance(client, CloudStorageClient)
@@ -54,7 +54,7 @@ def test_upload_endpoint_uses_injected_client(
         CloudStorageClient,
         instance=True,
     )
-    mock_client.upload_obj.return_value = True
+    mock_client.upload_obj.return_value = ObjectInfo(object_name="some-key.txt")
 
     app.dependency_overrides[get_storage_client] = lambda: mock_client
     try:
@@ -66,7 +66,8 @@ def test_upload_endpoint_uses_injected_client(
             },
         )
         assert response.status_code == HTTP_OK
-        assert response.json() == {"ok": True}
+        body = response.json()
+        assert body["object_name"] == "some-key.txt"
         args, _kwargs = mock_client.upload_obj.call_args
         assert args[0] == "test-bucket"
         assert args[2] == "some-key.txt"
@@ -88,9 +89,9 @@ def test_download_endpoint_uses_injected_client(
         _container: str,
         _object_name: str,
         file_name: str,
-    ) -> bool:
+    ) -> ObjectInfo:
         Path(file_name).write_text("hello from mock")
-        return True
+        return ObjectInfo(object_name=_object_name)
 
     mock_client.download_file.side_effect = _fake_download
 
@@ -116,14 +117,17 @@ def test_delete_endpoint_uses_injected_client(
         CloudStorageClient,
         instance=True,
     )
-    mock_client.delete_file.return_value = True
+    mock_client.delete_file.return_value = DeleteResult(
+        deleted=True, version_id=None, request_charged=None
+    )
 
     app.dependency_overrides[get_storage_client] = lambda: mock_client
     try:
         client = TestClient(app)
         response = client.delete("/files/test-bucket/some-key.txt")
         assert response.status_code == HTTP_OK
-        assert response.json() == {"ok": True}
+        body = response.json()
+        assert body["deleted"] is True
         mock_client.delete_file.assert_called_once_with(
             "test-bucket",
             "some-key.txt",

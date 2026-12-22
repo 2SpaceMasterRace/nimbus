@@ -6,7 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.http_validation_error import HTTPValidationError
-from ...models.list_files_response import ListFilesResponse
+from ...models.object_info_response import ObjectInfoResponse
 from ...types import UNSET, Response, Unset
 
 
@@ -44,9 +44,14 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> HTTPValidationError | ListFilesResponse | None:
+) -> HTTPValidationError | list[ObjectInfoResponse] | None:
     if response.status_code == 200:
-        response_200 = ListFilesResponse.from_dict(response.json())
+        response_200 = []
+        _response_200 = response.json()
+        for response_200_item_data in _response_200:
+            response_200_item = ObjectInfoResponse.from_dict(response_200_item_data)
+
+            response_200.append(response_200_item)
 
         return response_200
 
@@ -63,7 +68,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[HTTPValidationError | ListFilesResponse]:
+) -> Response[HTTPValidationError | list[ObjectInfoResponse]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -79,7 +84,7 @@ def sync_detailed(
     prefix: str | Unset = "",
     x_api_key: None | str | Unset = UNSET,
     authorization: None | str | Unset = UNSET,
-) -> Response[HTTPValidationError | ListFilesResponse]:
+) -> Response[HTTPValidationError | list[ObjectInfoResponse]]:
     """List Files
 
      List files that match a given prefix.
@@ -90,10 +95,12 @@ def sync_detailed(
         client: Injected cloud storage client.
 
     Returns:
-        A JSON object containing matching file keys.
+        A list of object metadata entries.
 
     Raises:
         HTTPException: 400 if the container name is invalid.
+        HTTPException: 401 if credentials are rejected.
+        HTTPException: 404 if the container does not exist.
         HTTPException: 502 if the storage backend fails.
 
     Args:
@@ -107,7 +114,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[HTTPValidationError | ListFilesResponse]
+        Response[HTTPValidationError | list[ObjectInfoResponse]]
     """
 
     kwargs = _get_kwargs(
@@ -131,7 +138,7 @@ def sync(
     prefix: str | Unset = "",
     x_api_key: None | str | Unset = UNSET,
     authorization: None | str | Unset = UNSET,
-) -> HTTPValidationError | ListFilesResponse | None:
+) -> HTTPValidationError | list[ObjectInfoResponse] | None:
     """List Files
 
      List files that match a given prefix.
@@ -142,10 +149,12 @@ def sync(
         client: Injected cloud storage client.
 
     Returns:
-        A JSON object containing matching file keys.
+        A list of object metadata entries.
 
     Raises:
         HTTPException: 400 if the container name is invalid.
+        HTTPException: 401 if credentials are rejected.
+        HTTPException: 404 if the container does not exist.
         HTTPException: 502 if the storage backend fails.
 
     Args:
@@ -159,7 +168,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        HTTPValidationError | ListFilesResponse
+        HTTPValidationError | list[ObjectInfoResponse]
     """
 
     return sync_detailed(
@@ -178,7 +187,7 @@ async def asyncio_detailed(
     prefix: str | Unset = "",
     x_api_key: None | str | Unset = UNSET,
     authorization: None | str | Unset = UNSET,
-) -> Response[HTTPValidationError | ListFilesResponse]:
+) -> Response[HTTPValidationError | list[ObjectInfoResponse]]:
     """List Files
 
      List files that match a given prefix.
@@ -189,10 +198,12 @@ async def asyncio_detailed(
         client: Injected cloud storage client.
 
     Returns:
-        A JSON object containing matching file keys.
+        A list of object metadata entries.
 
     Raises:
         HTTPException: 400 if the container name is invalid.
+        HTTPException: 401 if credentials are rejected.
+        HTTPException: 404 if the container does not exist.
         HTTPException: 502 if the storage backend fails.
 
     Args:
@@ -206,7 +217,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[HTTPValidationError | ListFilesResponse]
+        Response[HTTPValidationError | list[ObjectInfoResponse]]
     """
 
     kwargs = _get_kwargs(
@@ -228,7 +239,7 @@ async def asyncio(
     prefix: str | Unset = "",
     x_api_key: None | str | Unset = UNSET,
     authorization: None | str | Unset = UNSET,
-) -> HTTPValidationError | ListFilesResponse | None:
+) -> HTTPValidationError | list[ObjectInfoResponse] | None:
     """List Files
 
      List files that match a given prefix.
@@ -239,10 +250,12 @@ async def asyncio(
         client: Injected cloud storage client.
 
     Returns:
-        A JSON object containing matching file keys.
+        A list of object metadata entries.
 
     Raises:
         HTTPException: 400 if the container name is invalid.
+        HTTPException: 401 if credentials are rejected.
+        HTTPException: 404 if the container does not exist.
         HTTPException: 502 if the storage backend fails.
 
     Args:
@@ -256,7 +269,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        HTTPValidationError | ListFilesResponse
+        HTTPValidationError | list[ObjectInfoResponse]
     """
 
     return (

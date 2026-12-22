@@ -3,16 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
-from aws_client_service.main import app, get_storage_client
-from cloud_storage_client_api.exceptions import ObjectNotFoundError, StorageBackendError
+from cloud_storage_api import ObjectInfo, ObjectNotFoundError, StorageBackendError
 from fastapi.testclient import TestClient
-
-if TYPE_CHECKING:
-    from collections.abc import Iterator
 
 pytestmark = pytest.mark.unit
 
@@ -23,20 +18,9 @@ HTTP_UNPROCESSABLE = 422
 HTTP_BAD_GATEWAY = 502
 
 
-@pytest.fixture
-def client() -> Iterator[TestClient]:
-    """Provide a TestClient and clean up dependency overrides after each test."""
-    test_client = TestClient(app)
-    yield test_client
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture
-def mock_storage_client() -> MagicMock:
-    """Provide a mock CloudStorageClient wired into the FastAPI dependency system."""
-    mock_client = MagicMock()
-    app.dependency_overrides[get_storage_client] = lambda: mock_client
-    return mock_client
+def _stub_object_info(name: str = "report.csv") -> ObjectInfo:
+    """Return a minimal ObjectInfo for use in test stubs."""
+    return ObjectInfo(object_name=name)
 
 
 @pytest.mark.circleci
@@ -64,9 +48,9 @@ def test_download_returns_file_on_success(
 ) -> None:
     """GET /download returns the file content when download_file succeeds."""
 
-    def fake_download(_bucket: str, _key: str, dest: str) -> bool:
+    def fake_download(_bucket: str, _key: str, dest: str) -> ObjectInfo:
         Path(dest).write_bytes(b"file content")
-        return True
+        return _stub_object_info(_key)
 
     mock_storage_client.download_file.side_effect = fake_download
 
@@ -145,9 +129,9 @@ def test_download_sets_filename_header(
 ) -> None:
     """GET /download sets Content-Disposition header with the object filename."""
 
-    def fake_download(_bucket: str, _key: str, dest: str) -> bool:
+    def fake_download(_bucket: str, _key: str, dest: str) -> ObjectInfo:
         Path(dest).write_bytes(b"data")
-        return True
+        return _stub_object_info(_key)
 
     mock_storage_client.download_file.side_effect = fake_download
 
@@ -170,10 +154,10 @@ def test_download_removes_temp_file_after_successful_response(
     """GET /download removes the temp file after FileResponse finishes sending."""
     captured_dest: dict[str, str] = {}
 
-    def fake_download(_bucket: str, _key: str, dest: str) -> bool:
+    def fake_download(_bucket: str, _key: str, dest: str) -> ObjectInfo:
         captured_dest["path"] = dest
         Path(dest).write_bytes(b"cleanup me")
-        return True
+        return _stub_object_info(_key)
 
     mock_storage_client.download_file.side_effect = fake_download
 

@@ -5,10 +5,12 @@ from typing import TYPE_CHECKING
 
 import pytest
 from aws_client_impl.s3_client import S3Client
-from cloud_storage_client_api.exceptions import InvalidFileObjectError
+from cloud_storage_api import InvalidFileObjectError
 
 if TYPE_CHECKING:
     from pytest_mock import MockerFixture
+
+pytestmark = pytest.mark.unit
 
 
 def test_validate_file_obj_raises_value_error_when_not_readable(
@@ -21,11 +23,12 @@ def test_validate_file_obj_raises_value_error_when_not_readable(
         def readable(self) -> bool:
             return False
 
+        # n is part of the BinaryIO.read() signature; unused in this stub.
         def read(self, n: int = -1) -> bytes:
             return b""
 
     with pytest.raises(InvalidFileObjectError, match="readable"):
-        c._validate_file_obj(file_obj=NotReadable())  # type: ignore[arg-type]  # noqa: SLF001  # passing intentionally invalid type to test validation; accessing private method directly to unit-test it
+        c._validate_file_obj(file_obj=NotReadable())  # type: ignore[arg-type]  # passing intentionally invalid type to test validation; accessing private method directly to unit-test it
 
 
 def test_validate_file_obj_raises_type_error_when_text_mode(
@@ -43,7 +46,7 @@ def test_validate_file_obj_raises_type_error_when_text_mode(
             return "" if n == 0 else "hello"
 
     with pytest.raises(InvalidFileObjectError, match="binary mode"):
-        c._validate_file_obj(file_obj=TextLike())  # type: ignore[arg-type]  # noqa: SLF001  # passing intentionally invalid type to test validation; accessing private method directly to unit-test it
+        c._validate_file_obj(file_obj=TextLike())  # type: ignore[arg-type]  # passing intentionally invalid type to test validation; accessing private method directly to unit-test it
 
 
 def test_validate_file_obj_raises_value_error_when_not_file_like(
@@ -56,7 +59,7 @@ def test_validate_file_obj_raises_value_error_when_not_file_like(
         pass
 
     with pytest.raises(InvalidFileObjectError, match="file-like object"):
-        c._validate_file_obj(file_obj=NotAFile())  # type: ignore[arg-type]  # noqa: SLF001  # passing intentionally invalid type to test validation; accessing private method directly to unit-test it
+        c._validate_file_obj(file_obj=NotAFile())  # type: ignore[arg-type]  # passing intentionally invalid type to test validation; accessing private method directly to unit-test it
 
 
 def test_validate_file_obj_passes_for_binary_file_like(
@@ -67,4 +70,6 @@ def test_validate_file_obj_passes_for_binary_file_like(
 
     buf = io.BytesIO(b"abc")  # readable and binary
     # Should not raise:
-    c._validate_file_obj(file_obj=buf)  # noqa: SLF001  # accessing private method directly to unit-test internal validation logic
+    c._validate_file_obj(
+        file_obj=buf
+    )  # accessing private method directly to unit-test internal validation logic
