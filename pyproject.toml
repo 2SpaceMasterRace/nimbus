@@ -10,31 +10,36 @@ authors = [
     { name = "Daniel J. Barros", email = "djb10118@nyu.edu" },
     { name = "Nicholas Maspons", email = "nem8891@nyu.edu" },
 ]
-
 requires-python = ">=3.12"
-dependencies = [
-    "boto3-stubs>=1.42.54",
-    "boto3[crt]>=1.42.54",
-    "coverage>=7.13.4",
-    "rich>=14.3.3",
-    "structlog>=25.5.0",
-]
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+extend-exclude = [
+    "src/aws_s3_cloud_storage_service_client/aws_s3_cloud_storage_service_client",
+]
 
 [tool.uv.workspace]
 members = [
     "src/cloud_storage_client_api",
     "src/aws_client_impl",
+    "src/aws_client_service",
+    "src/aws_client_adapter",
+    "src/aws_s3_cloud_storage_service_client"
 ]
 
 [tool.uv.sources]
 cloud-storage-client-api = { workspace = true }
 aws-client-impl = { workspace = true }
+aws-client-service = { workspace = true }
+aws-client-adapter = { workspace = true }
+aws-s3-cloud-storage-service-client = { workspace = true }
 
 [dependency-groups]
 dev = [
+    "boto3-stubs>=1.42.54",
+    "coverage>=7.13.4",
     "mypy>=1.19.1",
     "pytest>=9.0.2",
     "pytest-cov>=6.0.0",
@@ -44,30 +49,43 @@ dev = [
     "myst-parser>=5.0.0",
     "sphinx-autobuild>=2024.10.3",
     "sphinx>=9.1.0",
+    "pytest-httpserver>=1.1.5",
+    "types-requests>=2.33.0.20260327",
 ]
 
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-    "S101",   # Assertions are valid for precondition checks; see rubric note on testing
-    "INP001", # tests/ intentionally has no __init__.py per rubric requirements
-    "COM812", # Conflicts with ruff formatter's trailing-comma handling (ruff docs recommendation)
-    "D203",   # Incompatible with D211 (no-blank-line-before-class); ruff picks one, we suppress both warnings
-    "D213",   # Incompatible with D212 (multi-line-summary-first-line); ruff picks one, we suppress both warnings
+    "S101",
+    "INP001",
+    "COM812",
+    "D203",
+    "D213",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"**/test_*.py" = ["S101"] # Justification: Same as [tool.ruff.lint]
+# Test modules: assertions are the point (S101); stub classes/methods don't
+# need docstrings (D101/D102/D107); magic numbers in assertions are fine
+# (PLR2004); secret-like strings in sample data are not real creds (S105);
+# PT022 triggers on fixtures that yield a value for clarity even without
+# teardown, which is a style choice not a bug. TC002/TC003: pytest/fastapi
+# imports are often runtime, not type-only. PT011/PT018: common pytest idioms.
+# ARG002: pytest fixtures are injected for side-effects.
+"**/test_*.py" = ["S101", "S105", "PLR2004", "D101", "D102", "D107", "PT022", "TC002", "TC003", "PT011", "PT018", "ARG002", "PLC0415"]
+"**/conftest.py" = ["D102", "D103", "D107", "ANN401", "TC002", "TC003", "ARG002"]
 
 [tool.mypy]
 strict = true
+ignore_missing_imports = true
 mypy_path = [
     "src/aws_client_impl",
     "src/cloud_storage_client_api",
+    "src/aws_client_service",
+    "src/aws_client_adapter",
+    "src/aws_s3_cloud_storage_service_client",
 ]
 
 [[tool.mypy.overrides]]
-# boto3/botocore ship partial stubs via boto3-stubs; suppress any residual gaps.
 module = [
     "boto3.*",
     "botocore.*",
@@ -75,12 +93,17 @@ module = [
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-# Test files import private helpers and duck-typed fixtures not visible to mypy.
 module = ["tests.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = ["aws_s3_cloud_storage_service_client.*"]
+# Generated client code is kept in the repo as a build artifact and runtime
+# dependency, but it is not hand-authored domain logic. Keep it visible to mypy
+# via mypy_path, while explicitly opting it out of strict checking.
+ignore_errors = true
+
 [tool.pytest.ini_options]
-pythonpath = ["."]
 testpaths = ["tests", "src/*/tests"]
 addopts = ["--cov", "--cov-report=term-missing", "--import-mode=importlib"]
 markers = [
@@ -95,13 +118,24 @@ markers = [
 
 [tool.coverage.run]
 source = ["src"]
-omit = ["*/tests/*", "*/__main__.py"]
+omit = [
+    "*/tests/*",
+    "*/__main__.py",
+    "src/aws_s3_cloud_storage_service_client/aws_s3_cloud_storage_service_client/*",
+]
 
 [tool.coverage.report]
-fail_under = 80 # Justification: 80% is the sweet spot to make sure the code is well-tasted and not much developer hours are poured into testing. Refer Goodhart's Law.
+fail_under = 80
 exclude_lines = [
     "pragma: no cover",
     "raise NotImplementedError",
     "if TYPE_CHECKING:",
 ]
 
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/aws_client_service",
+    "src/aws_client_impl",
+    "src/cloud_storage_client_api",
+    "src/aws_client_adapter",
+]
