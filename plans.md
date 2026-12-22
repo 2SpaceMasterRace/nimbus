@@ -16,15 +16,15 @@ an AI agent for unified cloud storage where you can chat naturally with your AWS
 integrate cloudflare and other protection against the publicly deployed servers
 ngrok too
 
-* TODO Now [2/20]
-** DONE Documentation [3/8]
+* TODO Now [2/17]
+** DONE Documentation [4/9]
    * DONE Setup Sphinx similar to attrs documentation
    * DONE Add proper git-workflow (assignment-amend) to CONTRIBUTION.md
    * DONE Write testing.md — comprehensive testing guide: all five test categories, how each works, fuzz harness setup, how to write your own tests (added to Sphinx toctree)
-   * TODO Write a proper MkDocs / Sphinx site [0/3]
-     * TODO Quickstart guide
-     * TODO Architecture overview explaining interface/implementation separation
-     * TODO API reference docs auto-generated from docstrings
+   * DONE Write a proper MkDocs / Sphinx site [3/3]
+     * DONE Quickstart guide
+     * DONE Architecture overview explaining interface/implementation separation
+     * DONE API reference docs auto-generated from docstrings
    * TODO Add sphinx-multiversion to host multiple doc versions simultaneously
    * TODO Add doctest integration — examples in docstrings are executable tests in CI
    * TODO Enforce Google-style docstrings via ruff D-rules (pydocstyle)
@@ -41,11 +41,11 @@ ngrok too
    * DONE Add structured logging via structlog [0/2]
      * DONE JSON log lines with bound context (request ID, bucket name, operation type)
      * DONE Every log line machine-parseable and correlatable with OTel traces by request ID
-   * DONE Setup CircleCI [0/6]
+   * DONE Setup CircleCI [5/6]
      * DONE Linting (ruff)
      * DONE Type checking (mypy --strict)
      * DONE Tests + coverage reporting (80% threshold, branch coverage enabled)
-     * DONE pre-commit run --all-files as a fast gate before slow test jobs
+     * TODO pre-commit run --all-files as a fast gate before slow test jobs
      * DONE property-tests CI job — Hypothesis tests with coverage contribution, wired into coverage-gate
      * DONE fuzz-smoke CI job — all three harnesses in PYTHONFUZZ_NO_ATHERIS=1 mode on every push
    * TODO Setup pre-commit hooks [0/6]
@@ -70,9 +70,9 @@ ngrok too
      * DONE just setup, just test, just lint, just nimbus, just smoke-wrapper — new contributor needs nothing else
      * TODO install, format, test, lint, docs, security targets all covered
    * TODO Look into Graphite for the team — stacked diffs and PR workflow
-   * TODO Setup issue triage workflow similar to Ghostty [0/3]
+   * TODO Setup issue triage workflow similar to Ghostty [1/3]
      * TODO CODEOWNERS — specific files owned by specific people, auto-assigned as reviewers
-     * TODO Issue templates — bug report, feature request, structured for fast triage
+     * DONE Issue templates — bug report, feature request, structured for fast triage
      * TODO github-labeler — auto-tags PRs by files changed
    * TODO Add Hurl for HTTP request testing and CI integration [0/4]
      * TODO Write .hurl files for every FastAPI endpoint (upload, download, list, delete)
@@ -80,7 +80,7 @@ ngrok too
      * TODO Use Hurl for contract-level testing against the live Render service
      * TODO Replace manual curl one-liners in CONTRIBUTING.md with runnable .hurl files
 
-** TODO Testing [10/24]
+** TODO Testing [10/36]
    * DONE Look into mocks for testing (moto for AWS)
    * TODO Write genuinely good tests with realistic mocking via moto [0/2]
      * TODO unit, integration, and property-based test tiers
@@ -165,16 +165,16 @@ ngrok too
      * TODO Simulate crash between tmp write and rename — verify no corrupt session is loaded on restart
      * TODO Corrupt or zero-byte session file on startup returns a clean error, not a 500
      * TODO Concurrent writers on the same session file never interleave — final state is one writer's complete output
-   * TODO Auth security regression tests [0/3]
-     * TODO Replayed valid signed request is rejected (nonce or timestamp window)
-     * TODO Tampered payload returns 401, not 500 — abstraction boundary holds under malformed input
-     * TODO Missing or malformed X-API-Key / signing header returns 401 with a useful message
+   * DONE Auth security regression tests [3/3]
+     * DONE Replayed valid signed request is rejected (nonce or timestamp window)
+     * DONE Tampered payload returns 401, not 500 — abstraction boundary holds under malformed input
+     * DONE Missing or malformed X-API-Key / signing header returns 401 with a useful message
    * TODO Transport failure → domain error mapping [0/3]
      * TODO OpenRouter client: timeout, connection reset, 5xx each map to a specific domain exception
      * TODO S3 client: boto3 transport errors translate to domain exceptions, not raw botocore errors
      * TODO No SDK-internal exception type leaks past the abstraction boundary — assert isinstance on raised type
-    * TODO Tool call safety and destructive operation guards [0/3]
-      * TODO Delete tool refuses to execute without an explicit confirmation signal in the tool input
+    * TODO Tool call safety and destructive operation guards [1/3]
+      * DONE Delete tool refuses to execute without an explicit confirmation signal in the tool input
       * TODO Malformed tool call (missing required field, wrong type) returns a structured error, not a 500
       * TODO Fuzzing tool input schema — Hypothesis generates random dict payloads, none should panic the handler
     * DONE Audit and improve test quality based on industry best practices [6/6]
@@ -209,8 +209,8 @@ ngrok too
    * TODO Flaky test tracking and quarantine [0/2]
      * TODO Add pytest-rerunfailures to CI — tests that fail intermittently are automatically flagged
      * TODO Maintain a quarantine list in pyproject.toml; quarantined tests do not block merges but are tracked
-   * TODO Branch coverage enforcement [0/2]
-     * TODO Enable --cov-branch in pytest config — line coverage misses untaken else branches
+   * TODO Branch coverage enforcement [1/2]
+     * DONE Enable --cov-branch in pytest config — line coverage misses untaken else branches
      * TODO Raise threshold to 85% branch coverage before moving to 90%+ line coverage goal
    * TODO Formal load testing setup [0/3]
      * TODO Locust scenarios for upload, download, list, delete under concurrent load
@@ -241,16 +241,16 @@ ngrok too
        * TODO One Settings class at startup, typed, validated, documented
        * TODO Never read os.environ.get() directly — always go through Settings
 
-** TODO Releases & Publishing [2/6]
-   * DONE Published to PyPI
-   * DONE Published to Nix
+** TODO Releases & Publishing [1/6]
+   * TODO Published to PyPI
+   * TODO Published to Nix
    * TODO Formalize release pipeline [0/4]
      * TODO Semantic versioning via hatch-vcs — version tied to git tags automatically
      * TODO Signed releases via Sigstore — artifacts cryptographically signed via OIDC
      * TODO cut tag → CI builds wheel → signs → pushes to PyPI → posts release notes
      * TODO Nightly → Beta → Stable release train tracked in Linear
    * TODO Dependabot or Renovate for automated dependency update PRs
-   * TODO uv sync --frozen in CI — install from lockfile exactly, never re-resolve
+   * DONE uv sync --frozen in CI — install from lockfile exactly, never re-resolve
    * TODO Pin all tool versions in [tool.uv] so CI is reproducible 6 months from now
 
 ** TODO S3 Client: Core Interface Design [0/9]
@@ -295,9 +295,9 @@ ngrok too
      * TODO KeyStrategy interface: random prefix injection, hash-based, time-bucketed
      * TODO Benchmark throughput under simulated high-concurrency writes
 
-** TODO Observability [3/6]
+** TODO Observability [2/6]
    * DONE OpenTelemetry instrumentation
-   * DONE Datadog for per-endpoint latency and error budgets
+   * TODO Datadog for per-endpoint latency and error budgets
    * DONE Sentry for exception traces across deployment stages
    * TODO Jaeger or Prometheus local instance [0/2]
      * TODO Export spans and metrics locally
@@ -305,12 +305,12 @@ ngrok too
    * TODO Per-chunk upload latency, retry counts, bytes transferred, throughput/sec
    * TODO Circuit breaker state exported as an observable metric
 
-** TODO Infrastructure & Deployment [5/8]
-   * DONE Deployed on k0s
-   * DONE HashiCorp Nomad orchestration
-   * DONE Terraform for IaC — nothing touches infrastructure except Terraform
-   * DONE Nix flakes for reproducible dev environments and deployment targets
-   * DONE AWS OIDC identity federation
+** TODO Infrastructure & Deployment [0/8]
+   * TODO Deployed on k0s
+   * TODO HashiCorp Nomad orchestration
+   * TODO Terraform for IaC — nothing touches infrastructure except Terraform
+   * TODO Nix flakes for reproducible dev environments and deployment targets
+   * TODO AWS OIDC identity federation — used in HW1/HW2 CI, removed in HW3; restore
    * TODO Kubernetes (k0s) as a future self-managed target after Render [0/2]
      * TODO Both expose HTTP ingress — k0s targets either via kubeconfig context
      * TODO AWS OIDC and HashiCorp Vault are complementary, not duplicate
@@ -355,7 +355,7 @@ ngrok too
    * TODO Skip deepdiff if pytest's built-in assertion-rewriting + repr is sufficient for our payload sizes; revisit when asserting whole nested ChatTurnResult fails to give a useful diff
 
 ** TODO AI Agent Layer [4/7]
-   * DONE Mistral 7B on Modal as serverless inference endpoint using SGlang/vLLM / llama.cpp
+   * TODO Mistral 7B on Modal as serverless inference endpoint using SGlang/vLLM / llama.cpp
    * DONE Tool-calling routing to live storage operations
    * DONE Hot-swappable AI provider layer via Python ABCs
    * DONE Claude Code, Codex, Ampcode for architectural exploration and regression triag TODOe
@@ -363,19 +363,19 @@ ngrok too
      * TODO Natural language → tool-call → storage operation loop
      * TODO "List the last 5 files uploaded", "Upload this as notes.txt"
      * TODO Similar to opencode but purpose-built for this project
-   * TODO Write production-grade AGENTS.md [0/5]
-     * TODO Architectural layer constraints (what imports what)
-     * TODO Tool boundaries and autonomy rules
-     * TODO Test philosophy and editing invariants
+   * DONE Write production-grade AGENTS.md [4/5]
+     * DONE Architectural layer constraints (what imports what)
+     * DONE Tool boundaries and autonomy rules
+     * DONE Test philosophy and editing invariants
      * TODO Reduces AI hallucination rate on codebase-specific tasks
-     * TODO Inspired by Pyrefly, agents.md spec, Mitchell Hashimoto's Ghostty workflow
+     * DONE Inspired by Pyrefly, agents.md spec, Mitchell Hashimoto's Ghostty workflow
    * TODO pyrefly alongside mypy in CI [0/2]
      * TODO Run both, document where they disagree and why
      * TODO Flow-sensitive typing catches narrowing bugs mypy misses
 
-** TODO Nimbus REPL Backlog (HW3 follow-ups) [0/8]
-   * TODO readline history support in the REPL (up/down arrow recall, persistent history file)
-   * TODO Streaming + tool-calling combined parser (reassemble tool-call JSON across chunks by tool_call.id)
+** TODO Nimbus REPL Backlog (HW3 follow-ups) [2/8]
+   * DONE readline history support in the REPL (up/down arrow recall, persistent history file)
+   * DONE Streaming + tool-calling combined parser (reassemble tool-call JSON across chunks by tool_call.id)
    * TODO Rich TUI / syntax highlighting for the REPL (looks cool but adds a big dep)
    * TODO Promote cloud_storage_tools into an MCP server so any MCP-capable client can use it
    * TODO Per-session rate limiting once the Slack/Discord frontend exists (max N delete/min per user)
@@ -400,16 +400,41 @@ ngrok too
    * TODO Trigger conditions: deploy multi-replica OR run multiple wrapper instances. Until then, single-replica file state is correct.
    * TODO Local-cache alternatives evaluated: diskcache rejected for runtime state (cache semantics ≠ state semantics). diskcache OK only for the model-discovery list (priority 5.2) where staleness is acceptable.
 
-** TODO Load Testing [1/2]
-   * DONE Locust load test: 250 concurrent users, 1,200 RPS, p99 < 95ms
+** TODO Load Testing [0/2]
+   * TODO Locust load test: 250 concurrent users, 1,200 RPS, p99 < 95ms
    * TODO Formal load testing scenarios — see Testing section above
 
-** HOLD Formal Methods — Stretch [0/3]
+** TODO Production Platform Goals [0/17]
+   * TODO Backend & APIs [0/4]
+     * TODO Production backend systems, APIs, and platform infrastructure
+     * TODO Design and build REST/gRPC APIs at scale (today: REST only, via FastAPI)
+     * TODO Ensure API reliability, performance, and security at scale
+     * TODO Write comprehensive API documentation and integration guides
+   * TODO Code quality & developer experience [0/2]
+     * TODO Production-quality code standards of Python 3.15 (today: requires-python >= 3.12)
+     * TODO Reliable, fast, easy-to-use inner dev loop for contributors, from low-latency microservices to large-scale ML model serving
+   * TODO Distributed systems & performance [0/3]
+     * TODO Distributed systems, databases, caching, and message queues (see Shared-State Backend)
+     * TODO Drive reliability, availability, efficiency, and scalability of these systems
+     * TODO Optimize the end-to-end performance of distributed systems
+   * TODO Auth, tenancy & billing [0/3]
+     * TODO Authentication, authorization, rate limiting, and multi-tenancy
+     * TODO Multi-tenancy isolation and security boundaries
+     * TODO Billing integration, usage tracking, and quota management
+   * TODO Cloud & control plane [0/3]
+     * TODO Cloud platforms (AWS, GCP, Azure) and Kubernetes (see Infrastructure & Deployment)
+     * TODO Control plane infrastructure: job scheduling, resource allocation, model deployment management
+     * TODO Deployment automation, CI/CD pipelines, and rollback procedures
+   * TODO Observability [0/2]
+     * TODO Monitoring and observability tools: Prometheus, Grafana, Datadog (see Observability)
+     * TODO Monitoring, logging, and observability systems for production
+
+** HOLD Formal Methods — Stretch [1/3]
    * TODO Write formal consistency model document [0/3]
      * TODO What does the client promise given S3's strong read-after-write consistency?
      * TODO What happens if a PUT succeeds but process dies before recording the ETag?
      * TODO Can two concurrent writers on the same key corrupt each other's uploads?
-   * TODO Encode as TLA+ or Alloy model with checked invariants [0/2]
+   * DONE Encode as TLA+ or Alloy model with checked invariants [0/2] — action ledger only (formal/tla); model checker not run in CI
      * TODO Even one checked invariant signals rigor almost no student project has
      * TODO Reference: "Using Lightweight Formal Methods to Validate a Key-Value Storage Node in Amazon S3"
    * TODO Reference: "How Amazon Web Services Uses Formal Methods" (Newcombe, Brooker et al., CACM 2015)
@@ -471,15 +496,17 @@ ngrok too
 
 ** DONE Sprint 2 — Service Layer
    * DONE OAuth 2.0 Authorization Code Flow
-   * DONE FastAPI service orchestrated on k0s via HashiCorp Nomad
+   * DONE FastAPI service
+   * TODO Orchestrate the service on k0s via HashiCorp Nomad
    * DONE Shared interface versioned as a uv git dependency across 3 teams
 
 ** DONE Sprint 3 — AI + Infra
-   * DONE Mistral 7B on Modal — serverless inference endpoint with tool-calling
-   * DONE Terraform IaC, Nix flakes, AWS OIDC — zero long-lived secrets
-   * DONE Locust: 250 concurrent users, 1,200 RPS, p99 < 95ms
-   * DONE OpenTelemetry + Datadog + Sentry observability
-   * DONE Published to PyPI and Nix
+   * TODO Mistral 7B on Modal — serverless inference endpoint with tool-calling
+   * TODO Terraform IaC, Nix flakes, AWS OIDC — zero long-lived secrets
+   * TODO Locust: 250 concurrent users, 1,200 RPS, p99 < 95ms
+   * DONE OpenTelemetry + Sentry observability
+   * TODO Datadog observability
+   * TODO Published to PyPI and Nix
    * DONE Sphinx documentation with autoapi
 
 ** DONE Sprint 4 — Test Infrastructure
