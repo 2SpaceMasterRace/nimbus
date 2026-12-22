@@ -898,7 +898,7 @@ Unit and integration tests should run without real credentials by mocking extern
 
 `render.yaml` defines the current Render deployment:
 
-- `hw3-stage` auto-deploys to Render staging.
+- `staging` auto-deploys to Render staging.
 - `hw-3` deploys to Render production through a CircleCI deploy hook.
 - Backend and Slack services use `/ready` for health-gated deploys.
 - Render backend deployments set `NIMBUS_STATE_BACKEND=postgres` and `DATABASE_URL`.

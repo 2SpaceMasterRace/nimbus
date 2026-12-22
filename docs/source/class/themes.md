@@ -114,7 +114,7 @@ recommended tool; AWS CloudFormation and CDK are accepted alternatives.
 
 **In this repository.** Render Blueprint configuration is checked in as code;
 secrets are managed by Render/CircleCI rather than hardcoded or committed.
-Staging auto-deploys from `hw3-stage`; production deploys through CircleCI on
+Staging auto-deploys from `staging`; production deploys through CircleCI on
 `hw-3`.
 
 ## 8. AI integration with tool calling

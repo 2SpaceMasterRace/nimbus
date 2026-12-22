@@ -31,8 +31,8 @@ environment has a backend service and a Slack adapter service:
 
 | Git branch | Render service | Deploy mode | Purpose |
 |---|---|---|---|
-| `hw3-stage` | `nimbus-staging` | Render auto-deploy | Backend API and `/ai` staging |
-| `hw3-stage` | `nimbus-slack-staging` | Render auto-deploy | Slack Events API staging |
+| `staging` | `nimbus-staging` | Render auto-deploy | Backend API and `/ai` staging |
+| `staging` | `nimbus-slack-staging` | Render auto-deploy | Slack Events API staging |
 | `hw-3` | `nimbus-production` | CircleCI deploy hook | Backend API and `/ai` production |
 | `hw-3` | `nimbus-slack-production` | CircleCI deploy hook | Slack Events API production |
 
@@ -182,7 +182,7 @@ Key metric names:
 
 ## Production deploy and rollback
 
-Staging auto-deploys from `hw3-stage`.
+Staging auto-deploys from `staging`.
 
 Production deploys from `hw-3` only after CircleCI gates pass. CircleCI calls the
 Render production deploy hook, waits for `/ready`, and then runs

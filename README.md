@@ -644,7 +644,7 @@ The current deployment target is Render. `render.yaml` defines staging and
 production web services, Slack adapter web services, and Render Postgres
 databases.
 
-- The `hw3-stage` branch auto-deploys to Render staging for fast iteration.
+- The `staging` branch auto-deploys to Render staging for fast iteration.
 - The `hw-3` branch deploys to Render production through a CircleCI deploy hook
   after quality gates pass.
 - Nimbus backend services use `/ready` as the health-gated readiness probe.

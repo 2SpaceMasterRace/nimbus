@@ -24,7 +24,7 @@ projects:
           - type: web
             name: nimbus-staging
             runtime: docker
-            branch: hw3-stage
+            branch: staging
             region: virginia
             plan: free
             dockerfilePath: ./Dockerfile
@@ -82,7 +82,7 @@ projects:
           - type: web
             name: nimbus-slack-staging
             runtime: docker
-            branch: hw3-stage
+            branch: staging
             region: virginia
             plan: free
             dockerfilePath: ./Dockerfile
